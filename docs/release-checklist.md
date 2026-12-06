@@ -10,6 +10,8 @@ Run before every release, with `dist/` loaded unpacked in Chrome (`chrome://exte
 ## Manual (watch for even a split second of comment or description text)
 - [ ] Default, theatre and full-screen modes: comments Hidden, Placeholder shown
 - [ ] Description preview, expanded content and description side panel: Hidden until Show description
+- [ ] Description uses one full-width native box: Placeholder inside while Hidden, Hide description inside after Reveal, with native expansion and links working
+- [ ] Keyboard Show/Hide description keeps visible focus and does not activate YouTube's expansion controls
 - [ ] Show/Hide description and Show/Hide comments affect only their own section
 - [ ] After revealing a description: next video, Back, refresh and another tab all start Hidden
 - [ ] Description stays Hidden while YouTube replaces its content or navigates; a completed same-video navigation retains its Reveal

@@ -4,6 +4,8 @@ A Chrome extension that hides comments and video descriptions on desktop YouTube
 
 Use **Show description** or **Show comments** to reveal each section independently. You can hide either section again. A reveal lasts only for the current video; another video, Back, a refresh or another tab starts hidden.
 
+Description controls stay inside YouTube's description box. After revealing it, use YouTube's normal expansion controls and the **Hide description** button within that box.
+
 Both sections stay hidden during navigation. A completed navigation to the same video retains its reveal.
 
 - Domain language: [GLOSSARY.md](./GLOSSARY.md)
