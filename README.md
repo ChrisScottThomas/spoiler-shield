@@ -1,6 +1,8 @@
 # Spoiler Shield
 
-A Chrome extension that hides YouTube comments by default, so you can watch sports replays and highlights without the result being given away.
+A Chrome extension that hides YouTube comments and video descriptions by default, so you can watch sports replays and highlights without the result being given away.
+
+Use **Show description** or **Show comments** to reveal each section independently. You can hide either section again. A reveal lasts only for the current video; another video, Back, a refresh or another tab starts hidden.
 
 - Domain language: [GLOSSARY.md](./GLOSSARY.md)
 - Decisions: [docs/adr/](./docs/adr/)

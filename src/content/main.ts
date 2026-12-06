@@ -1,4 +1,5 @@
-import { ATTR } from '../core/constants';
+import { ATTR, DESCRIPTION_ATTR } from '../core/constants';
+import { DESCRIPTION_ANCHOR } from '../core/selectors';
 import { createRevealState } from '../core/state';
 import { videoIdFrom } from '../core/url';
 import { dismissExplainer, shouldShowExplainer, type KeyValueStore } from './explainer';
@@ -7,6 +8,7 @@ import { ensurePlaced } from './placement';
 
 const root = document.documentElement;
 const state = createRevealState();
+const descriptionState = createRevealState();
 const store: KeyValueStore = {
   get: (key) => chrome.storage.local.get(key),
   set: (items) => chrome.storage.local.set(items),
@@ -30,24 +32,51 @@ const placeholder = createPlaceholder(document, {
   },
 });
 
+const descriptionPlaceholder = createPlaceholder(
+  document,
+  {
+    onReveal() {
+      descriptionState.reveal();
+      sync();
+    },
+    onHide() {
+      descriptionState.hide();
+      sync();
+    },
+  },
+  'description',
+);
+
 /** Pushes the current state into the page. Safe to call as often as you like. */
 function sync(): void {
   const mode = state.mode();
+  const descriptionMode = descriptionState.mode();
   root.setAttribute(ATTR, mode);
+  root.setAttribute(DESCRIPTION_ATTR, descriptionMode);
   if (mode === 'inactive') return;
   if (ensurePlaced(document, placeholder)) {
     renderPlaceholder(placeholder, { mode: mode === 'revealed' ? 'revealed' : 'hidden', showExplainer });
   }
+  if (ensurePlaced(document, descriptionPlaceholder, DESCRIPTION_ANCHOR)) {
+    renderPlaceholder(
+      descriptionPlaceholder,
+      { mode: descriptionMode === 'revealed' ? 'revealed' : 'hidden', showExplainer: false },
+      'description',
+    );
+  }
 }
 
 function onLocationChange(): void {
-  state.navigatedTo(videoIdFrom(location.href));
+  const videoId = videoIdFrom(location.href);
+  state.navigatedTo(videoId);
+  descriptionState.navigatedTo(videoId);
   sync();
 }
 
 // YouTube is a single-page app: clicks, autoplay and Back don't reload the page.
 document.addEventListener('yt-navigate-start', () => {
   state.navigationStarted();
+  descriptionState.navigationStarted();
   sync();
 });
 document.addEventListener('yt-navigate-finish', onLocationChange);

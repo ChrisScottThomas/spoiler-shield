@@ -1,6 +1,6 @@
 # Spoiler Shield
 
-A Chrome extension that keeps the result of a sports game from being given away by YouTube comments, so a viewer can watch a replay or highlights without being spoiled.
+A Chrome extension that keeps the result of a sports game from being given away by YouTube comments or video descriptions, so a viewer can watch a replay or highlights without being spoiled.
 
 ## Language
 
@@ -12,6 +12,10 @@ _Avoid_: Leak, giveaway
 Any viewer comment text anywhere on the **Watch Page**: the comments section, the one-comment teaser, a highlighted or pinned comment, and the comments side panel. Does not include **Live Chat Replay**.
 _Avoid_: Comment section, replies, discussion
 
+**Description**:
+The creator's description of the video on the **Watch Page**, including its collapsed text preview, expanded content and description side panel. Its **Reveal** is independent of **Comments**.
+_Avoid_: Summary, caption
+
 **Live Chat Replay**:
 The replayed chat that runs alongside a video that was first streamed live. Out of scope: it plays in step with the video, so it can't run ahead of the viewer, and YouTube already lets the viewer close it.
 _Avoid_: Chat
@@ -21,16 +25,16 @@ The page on the desktop youtube.com site where a single video plays. Shorts, the
 _Avoid_: Video page, player page
 
 **Hidden**:
-The default state of **Comments** on every **Watch Page**: replaced by the **Placeholder**, so no comment text is ever on screen, not even for a moment.
+The default state of **Comments** and the **Description** on every **Watch Page**: each replaced by its **Placeholder**, so neither section's text is ever on screen, not even for a moment.
 _Avoid_: Blocked, filtered, muted
 
 **Placeholder**:
-The neutral stand-in shown where **Hidden** **Comments** would be. It says the extension hid them and offers a **Reveal**.
+The neutral stand-in for **Hidden** **Comments** or a **Hidden** **Description**. It says which section the extension hid and offers a **Reveal** for that section.
 _Avoid_: Banner, overlay, cover
 
 **Reveal**:
-The viewer's deliberate, one-click choice to show **Comments** for the video they are watching. It belongs to that one loaded video: going to another video (including autoplay), pressing Back, refreshing or opening the video in another tab all leave **Comments** **Hidden** again. It can be undone by hiding them again.
-The on-screen button label "Show comments" is user-facing copy, not domain language.
+The viewer's deliberate, one-click choice to show **Comments** or the **Description** for one loaded video, independently of the other section. It can be undone, is suspended during navigation, survives a completed same-video navigation, and expires when another video loads or the viewer returns with Back, refreshes or opens another tab.
+The on-screen button labels "Show comments" and "Show description" are user-facing copy, not domain language.
 _Avoid_: Unhide, unblock, show
 
 **Safe List**:

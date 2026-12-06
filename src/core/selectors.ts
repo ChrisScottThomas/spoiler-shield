@@ -20,3 +20,12 @@ export const COMMENT_SELECTORS: readonly string[] = [
 
 /** The Placeholder is kept directly before this element. */
 export const PLACEHOLDER_ANCHOR = 'ytd-watch-flexy ytd-comments#comments';
+
+/** Hide the whole description, including preview, expanded text and its side panel. */
+export const DESCRIPTION_SELECTORS: readonly string[] = [
+  'ytd-watch-flexy #description',
+  'ytd-watch-flexy ytd-video-secondary-info-renderer',
+  'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"]',
+];
+
+export const DESCRIPTION_ANCHOR = 'ytd-watch-flexy #description, ytd-watch-flexy ytd-video-secondary-info-renderer';

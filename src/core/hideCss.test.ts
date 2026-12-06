@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATTR, PLACEHOLDER_ID } from './constants';
+import { ATTR, DESCRIPTION_PLACEHOLDER_ID, PLACEHOLDER_ID } from './constants';
 import { buildHideCss } from './hideCss';
 import { COMMENT_SELECTORS } from './selectors';
 
@@ -18,11 +18,11 @@ describe('buildHideCss', () => {
   });
 
   it('hides the Placeholder off the Watch Page', () => {
-    expect(css).toContain(`html[${ATTR}="inactive"] #${PLACEHOLDER_ID} { display: none !important; }`);
+    expect(css).toContain(`html[${ATTR}="inactive"] :is(#${PLACEHOLDER_ID}, #${DESCRIPTION_PLACEHOLDER_ID}) { display: none !important; }`);
   });
 
   it("follows YouTube's dark theme with its own colours", () => {
-    expect(css).toContain(`html[dark] #${PLACEHOLDER_ID} {`);
+    expect(css).toContain(`html[dark] :is(#${PLACEHOLDER_ID}, #${DESCRIPTION_PLACEHOLDER_ID}) {`);
     expect(css).toContain('--ss-text: #f1f1f1;');
     // YouTube no longer exposes its --yt-spec-* variables, so the Placeholder must not depend on them.
     expect(css).not.toContain('--yt-spec-');
