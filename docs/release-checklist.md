@@ -2,6 +2,13 @@
 
 Run before every release, with `dist/` loaded unpacked in Chrome (`chrome://extensions` → Developer mode → Load unpacked).
 
+## Version
+
+- [ ] Choose major, minor or patch from [the release criteria](./releases.md), considering all changes since the last published version
+- [ ] Record the chosen increment and reason in the PR; use `npm run release:version -- <major|minor|patch>` once for the planned release
+- [ ] Commit the package, lockfile and manifest version updates together; `npm run check:version` passes
+- [ ] Confirm the prepared version is newer than the published extension and is still correct against the latest base branch before merging
+
 ## Automated
 - [ ] `npm run typecheck && npm test` passes
 - [ ] `npm run test:e2e` passes
@@ -31,5 +38,5 @@ Run before every release, with `dist/` loaded unpacked in Chrome (`chrome://exte
 - [ ] Privacy policy URL: https://github.com/ChrisScottThomas/spoiler-shield/blob/main/docs/privacy.md
 
 ## Package
-- [ ] Bump version in `manifest.json` (and `package.json`)
+- [ ] Confirm the version in `dist/manifest.json` matches the approved release version; do not bump it again during packaging
 - [ ] `npm run package` → upload `spoiler-shield.zip`

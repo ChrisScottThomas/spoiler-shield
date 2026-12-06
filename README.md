@@ -25,7 +25,9 @@ npm run icons       # regenerate icons/
 npm run package     # build and zip dist/ into spoiler-shield.zip
 ```
 
-Releasing: [docs/release-checklist.md](./docs/release-checklist.md) · Privacy: [docs/privacy.md](./docs/privacy.md)
+Releases use `major.minor.patch`: new features increment minor, compatible fixes increment patch, and breaking changes increment major. Run `npm run release:version -- patch` (or `minor` / `major`) to update all version files together. See the [release criteria](./docs/releases.md) and [release checklist](./docs/release-checklist.md).
+
+Privacy: [docs/privacy.md](./docs/privacy.md)
 
 ## License
 
