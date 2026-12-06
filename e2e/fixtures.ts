@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { test as base, chromium, expect, type BrowserContext } from '@playwright/test';
-import { ATTR, PLACEHOLDER_ID } from '../src/core/constants';
+import { ATTR, DESCRIPTION_ATTR, DESCRIPTION_PLACEHOLDER_ID, PLACEHOLDER_ID } from '../src/core/constants';
 
 export interface Leak {
   tag: string;
@@ -10,7 +10,7 @@ export interface Leak {
 }
 
 // Runs in the page before YouTube's scripts. Reports any visible element that
-// shows comment text while comments should be Hidden. It does not trust the
+// shows comment or description text while that section should be Hidden. It does not trust the
 // extension's own mode: 'revealed' is exempt only on the video the test revealed
 // (window.__ssRevealedFor, set by the test before clicking), and 'inactive' only
 // off the Watch Page. Like the extension, the monitor decides which video is
@@ -18,43 +18,55 @@ export interface Leak {
 // frames were paused in between, via __ssLastV), so a Reveal that comes back on
 // Back is a leak, and when the monitor sees 'hidden' after the exempt Reveal, so
 // a Hide ends it too. 'hidden' before the Reveal lands doesn't end it: the test
-// sets __ssRevealedFor while the page is still Hidden.
+// sets __ssRevealedFor while the page is still Hidden. Descriptions use their
+// own exemption keys. Navigation suspends a Reveal without forgetting it until
+// the destination video is known, matching the same-video navigation contract.
 const LEAK_MONITOR = `(() => {
-  const reported = new WeakSet();
-  const exempt = (mode) => {
-    const video = new URLSearchParams(location.search).get('v');
-    if (video !== window.__ssLastV) {
-      window.__ssRevealedFor = null;
-      window.__ssRevealSeen = false;
-      window.__ssLastV = video;
-    }
-    if (mode === 'hidden' && window.__ssRevealSeen) {
-      window.__ssRevealedFor = null;
-      window.__ssRevealSeen = false;
-    }
-    if (mode === 'revealed' && video !== null && video === window.__ssRevealedFor) {
-      window.__ssRevealSeen = true;
-      return true;
-    }
-    if (mode === 'inactive') return location.pathname !== '/watch';
-    return false;
-  };
-  const tick = () => {
-    const mode = document.documentElement.getAttribute(${JSON.stringify(ATTR)});
-    if (!exempt(mode)) {
-      for (const el of document.querySelectorAll('*')) {
-        if (!el.tagName.includes('COMMENT') && el.id !== 'comment-teaser') continue;
-        if (reported.has(el) || el.closest(${JSON.stringify('#' + PLACEHOLDER_ID)})) continue;
-        const text = (el.textContent || '').trim();
-        if (text && el.checkVisibility() && el.getBoundingClientRect().height > 0) {
-          reported.add(el);
-          window.__ssReportLeak?.({ tag: el.tagName.toLowerCase(), mode, url: location.href, text: text.slice(0, 80) });
+  let navigating = false;
+  document.addEventListener('yt-navigate-start', () => { navigating = true; });
+  document.addEventListener('yt-navigate-finish', () => { navigating = false; });
+  const monitor = (attribute, placeholder, section, revealedKey, seenKey, lastKey) => {
+    const reported = new WeakSet();
+    const exempt = (mode) => {
+      const video = new URLSearchParams(location.search).get('v');
+      if (video !== window[lastKey]) {
+        window[revealedKey] = null;
+        window[seenKey] = false;
+        window[lastKey] = video;
+      }
+      if (navigating) return false;
+      if (mode === 'hidden' && window[seenKey]) {
+        window[revealedKey] = null;
+        window[seenKey] = false;
+      }
+      if (mode === 'revealed' && video !== null && video === window[revealedKey]) {
+        window[seenKey] = true;
+        return true;
+      }
+      if (mode === 'inactive') return location.pathname !== '/watch';
+      return false;
+    };
+    const tick = () => {
+      const mode = document.documentElement.getAttribute(attribute);
+      if (!exempt(mode)) {
+        for (const el of document.querySelectorAll('*')) {
+          if (section === 'comments') {
+            if (!el.tagName.includes('COMMENT') && el.id !== 'comment-teaser') continue;
+          } else if (!el.matches('ytd-watch-flexy #description, ytd-watch-flexy ytd-video-secondary-info-renderer, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"]')) continue;
+          if (reported.has(el) || el.closest('#' + placeholder)) continue;
+          const text = (el.textContent || '').trim();
+          if (text && el.checkVisibility() && el.getBoundingClientRect().height > 0) {
+            reported.add(el);
+            window.__ssReportLeak?.({ tag: el.tagName.toLowerCase(), mode, url: location.href, text: section + ': ' + text.slice(0, 80) });
+          }
         }
       }
-    }
+      requestAnimationFrame(tick);
+    };
     requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  monitor(${JSON.stringify(ATTR)}, ${JSON.stringify(PLACEHOLDER_ID)}, 'comments', '__ssRevealedFor', '__ssRevealSeen', '__ssLastV');
+  monitor(${JSON.stringify(DESCRIPTION_ATTR)}, ${JSON.stringify(DESCRIPTION_PLACEHOLDER_ID)}, 'description', '__ssDescriptionRevealedFor', '__ssDescriptionRevealSeen', '__ssDescriptionLastV');
 })();`;
 
 export type YouTubeTheme = 'light' | 'dark';
@@ -93,7 +105,7 @@ export const test = base.extend<{ youtubeTheme: YouTubeTheme; leaks: Leak[]; con
   noLeaks: [
     async ({ leaks }, use) => {
       await use();
-      expect(leaks, 'comment text was visible while comments were Hidden').toEqual([]);
+      expect(leaks, 'spoiler text was visible without a Reveal for the current video').toEqual([]);
     },
     { auto: true },
   ],

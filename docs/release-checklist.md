@@ -7,8 +7,12 @@ Run before every release, with `dist/` loaded unpacked in Chrome (`chrome://exte
 - [ ] `npm run test:e2e` passes
 - [ ] `npm run recon`: UNCOVERED is empty (or contains no comment text)
 
-## Manual (watch for even a split second of comment text)
+## Manual (watch for even a split second of comment or description text)
 - [ ] Default, theatre and full-screen modes: comments Hidden, Placeholder shown
+- [ ] Description preview, expanded content and description side panel: Hidden until Show description
+- [ ] Show/Hide description and Show/Hide comments affect only their own section
+- [ ] After revealing a description: next video, Back, refresh and another tab all start Hidden
+- [ ] Description stays Hidden while YouTube replaces its content or navigates; a completed same-video navigation retains its Reveal
 - [ ] Signed in to a Google account: comments Hidden, Placeholder shown
 - [ ] Narrow window (the e2e test uses 600px): no comment teaser visible
 - [ ] Comments side panel (narrow window → open comments): Hidden until Reveal
@@ -18,9 +22,9 @@ Run before every release, with `dist/` loaded unpacked in Chrome (`chrome://exte
 - [ ] `chrome://extensions` shows no errors for Spoiler Shield
 
 ## Store listing
-- [ ] Single purpose: "Hides YouTube comments by default so sports replays and highlights aren't spoiled"
+- [ ] Single purpose: "Hides YouTube comments and descriptions by default so sports replays and highlights aren't spoiled"
 - [ ] `storage` permission justification: "remembers that the one-time explanation was seen"
-- [ ] Host access justification: "runs only on www.youtube.com to hide comments"
+- [ ] Host access justification: "runs only on www.youtube.com to hide comments and descriptions"
 - [ ] Data usage certification: "collects no user data"
 - [ ] Privacy policy URL: https://github.com/ChrisScottThomas/spoiler-shield/blob/main/docs/privacy.md
 
