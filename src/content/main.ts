@@ -1,8 +1,8 @@
 import { ATTR, DESCRIPTION_ATTR } from '../core/constants';
-import { DESCRIPTION_ANCHOR } from '../core/selectors';
 import { createRevealState } from '../core/state';
 import { videoIdFrom } from '../core/url';
 import { dismissExplainer, shouldShowExplainer, type KeyValueStore } from './explainer';
+import { createDescriptionControl } from './description';
 import { createPlaceholder, renderPlaceholder } from './placeholder';
 import { ensurePlaced } from './placement';
 
@@ -32,7 +32,7 @@ const placeholder = createPlaceholder(document, {
   },
 });
 
-const descriptionPlaceholder = createPlaceholder(
+const descriptionControl = createDescriptionControl(
   document,
   {
     onReveal() {
@@ -44,7 +44,6 @@ const descriptionPlaceholder = createPlaceholder(
       sync();
     },
   },
-  'description',
 );
 
 /** Pushes the current state into the page. Safe to call as often as you like. */
@@ -53,16 +52,10 @@ function sync(): void {
   const descriptionMode = descriptionState.mode();
   root.setAttribute(ATTR, mode);
   root.setAttribute(DESCRIPTION_ATTR, descriptionMode);
+  descriptionControl.sync(descriptionMode);
   if (mode === 'inactive') return;
   if (ensurePlaced(document, placeholder)) {
     renderPlaceholder(placeholder, { mode: mode === 'revealed' ? 'revealed' : 'hidden', showExplainer });
-  }
-  if (ensurePlaced(document, descriptionPlaceholder, DESCRIPTION_ANCHOR)) {
-    renderPlaceholder(
-      descriptionPlaceholder,
-      { mode: descriptionMode === 'revealed' ? 'revealed' : 'hidden', showExplainer: false },
-      'description',
-    );
   }
 }
 

@@ -4,6 +4,8 @@ A Chrome extension that hides comments and video descriptions on desktop YouTube
 
 Use **Show description** or **Show comments** to reveal each section independently. You can hide either section again. A reveal lasts only for the current video; another video, Back, a refresh or another tab starts hidden.
 
+Description controls stay inside YouTube's description box. After revealing it, use YouTube's normal expansion controls and the **Hide description** button within that box.
+
 Both sections stay hidden during navigation. A completed navigation to the same video retains its reveal.
 
 - Domain language: [GLOSSARY.md](./GLOSSARY.md)
@@ -23,7 +25,9 @@ npm run icons       # regenerate icons/
 npm run package     # build and zip dist/ into spoiler-shield.zip
 ```
 
-Releasing: [docs/release-checklist.md](./docs/release-checklist.md) · Privacy: [docs/privacy.md](./docs/privacy.md)
+Releases use `major.minor.patch`: new features increment minor, compatible fixes increment patch, and breaking changes increment major. Run `npm run release:version -- patch` (or `minor` / `major`) to update all version files together. See the [release criteria](./docs/releases.md) and [release checklist](./docs/release-checklist.md).
+
+Privacy: [docs/privacy.md](./docs/privacy.md)
 
 ## License
 

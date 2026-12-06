@@ -52,7 +52,26 @@ const LEAK_MONITOR = `(() => {
         for (const el of document.querySelectorAll('*')) {
           if (section === 'comments') {
             if (!el.tagName.includes('COMMENT') && el.id !== 'comment-teaser') continue;
-          } else if (!el.matches('ytd-watch-flexy #description, ytd-watch-flexy ytd-video-secondary-info-renderer, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"]')) continue;
+          } else {
+            if (!el.matches('ytd-watch-flexy #description, ytd-watch-flexy ytd-video-secondary-info-renderer, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"]')) continue;
+            // A Hidden native box now contains a visible neutral control. Inspect
+            // actual native text nodes, not the box's aggregated textContent or
+            // dimensions, so safe controls cannot hide a leak or cause a false one.
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+              const node = walker.currentNode;
+              const parent = node.parentElement;
+              const text = (node.textContent || '').trim();
+              if (!text || !parent || reported.has(node) || parent.closest('#' + placeholder)) continue;
+              const range = document.createRange();
+              range.selectNode(node);
+              if (parent.checkVisibility({ visibilityProperty: true }) && [...range.getClientRects()].some(rect => rect.width > 0 && rect.height > 0)) {
+                reported.add(node);
+                window.__ssReportLeak?.({ tag: parent.tagName.toLowerCase(), mode, url: location.href, text: section + ': ' + text.slice(0, 80) });
+              }
+            }
+            continue;
+          }
           if (reported.has(el) || el.closest('#' + placeholder)) continue;
           const text = (el.textContent || '').trim();
           if (text && el.checkVisibility() && el.getBoundingClientRect().height > 0) {

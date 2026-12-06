@@ -1,6 +1,6 @@
 {
   "name": "spoiler-shield",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -8,7 +8,9 @@
     "node": ">=22.22.2"
   },
   "scripts": {
-    "build": "tsx scripts/build.ts",
+    "build": "npm run check:version && tsx scripts/build.ts",
+    "release:version": "node scripts/version.mjs",
+    "check:version": "node scripts/version.mjs check",
     "icons": "tsx scripts/icons.ts",
     "recon": "tsx scripts/recon.ts",
     "typecheck": "tsc --noEmit",
